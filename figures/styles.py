@@ -24,6 +24,9 @@ STYLES = {
         label_size=8.,        # panel labels
         label_weight='bold',
         label_case='upper',   # 'upper', 'lower' or None (as given)
+        # default matplotlib panel size (cm): three fit a single column,
+        # e.g. one trace plot and two bar plots
+        panel_size=(2.8, 2.5),
     ),
 }
 

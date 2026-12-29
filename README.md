@@ -103,29 +103,50 @@ The package is pure Python and works the same on all three. Two things differ:
 
 ## Usage
 
+Two steps (see [Demo.py](Demo.py)):
+
+**1. One script per panel**, saving it as SVG:
+
 ```python
-from matplotlib.figure import Figure as MplFigure
-from figures import Figure, mpl
+# panel-a.py
+import matplotlib.pyplot as plt
+from figures import mpl
 
-mpl.set_style()  # matplotlib: Arial 7 pt, text kept as text in SVGs
+mpl.set_style()  # Arial 7 pt, thin lines, no top/right axes, 2.8 x 2.5 cm
 
-# a panel made at its final size: 5.5 x 5 cm
-f = MplFigure(figsize=mpl.figsize(5.5, 5))
-ax = f.subplots()
-ax.plot([0, 1], [0, 1])
+fig, ax = plt.subplots()  # or figsize=mpl.figsize(width, height) in cm
+ax.plot(t, vm)
+ax.set_xlabel('time (s)')
+ax.set_ylabel('Vm (mV)')
+fig.savefig('panel-a.svg')  # not bbox_inches='tight': it changes the size
+```
 
-fig = Figure('double', height=10)  # 'single', '1.5', 'double' or a width in cm
-a = fig.add_panel(f, x=0, y=0, label=True)                 # label A
-fig.add_panel('raster.svg', x=a.x + a.width + .3, y=0, label=True)  # label B
-fig.add_text('n = 12 mice', x=17, y=9.8, ha='right', fontstyle='italic')
-fig.save('figure1.svg')  # or .pdf / .png with cairosvg
+The default size (2.8 x 2.5 cm) fits three panels in a single column, e.g. a
+trace and two bar plots. Constrained layout fits the axes and their labels
+inside the figure size.
+
+**2. A main script** assembling the panels:
+
+```python
+# figure-1.py
+from figures import Figure
+
+fig = Figure('single')  # 'single', '1.5', 'double' or a width in cm
+
+x = 0
+for name in ['panel-a.svg', 'panel-b.svg', 'panel-c.svg']:
+    p = fig.add_panel(name, x=x, y=.3, label=True, label_offset=(0, -.3))
+    x = p.x + p.width
+
+fig.add_text('n = 12 mice', x=fig.width, y=3.2, ha='right', fontstyle='italic')
+fig.save('figure-1.svg')  # or .pdf / .png with cairosvg
 ```
 
 - Coordinates: origin at the top-left corner of the figure, y downwards.
-- `add_panel(source, x, y, width=None, height=None, label=None)`: an SVG file,
-  SVG bytes or a matplotlib figure. Without width/height a panel keeps its
-  natural size, so the font sizes of a figure made at its final size are kept.
-  Returns its position and size (`Panel(x, y, width, height)`, cm).
+- `add_panel(source, x, y, width=None, height=None, label=None)`: an SVG file
+  (or SVG bytes, or a matplotlib figure). Without width/height a panel keeps
+  its natural size, so its font sizes are kept. Returns its position and size
+  (`Panel(x, y, width, height)`, cm).
 - `add_label(text=None, x, y)`: panel label; `None` (or `label=True` in
   `add_panel`) gives the next letter.
 - `add_text(text, x, y, size, weight, fontstyle, color, ha, va, rotation)`:
@@ -137,8 +158,8 @@ fig.save('figure1.svg')  # or .pdf / .png with cairosvg
 - In Jupyter / VS Code interactive, `fig` displays itself.
 
 Note: with pyplot and an interactive backend (e.g. macOS), matplotlib rounds the
-figure size to whole screen pixels (~0.02 cm off). Use
-`matplotlib.figure.Figure` (as above) for exact panel sizes.
+figure size to whole screen pixels (up to ~0.03 cm off). The panel is still
+placed at its true size.
 
 ## Tests
 

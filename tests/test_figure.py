@@ -151,3 +151,20 @@ def test_multiline_text_has_no_whitespace_and_colors_convert():
     text = parse(fig).find(f'{SVG}text')
     assert text.text is None and all(s.tail is None for s in text)
     assert text.get('fill') == '#d62728'
+
+
+def test_default_panel_size_from_style(tmp_path):
+    mfig = pytest.importorskip('matplotlib.figure')
+    mpl.set_style()
+    f = mfig.Figure()  # default size and constrained layout from the style
+    ax = f.subplots()
+    ax.plot([0, 1], [0, 1])
+    ax.set_xlabel('time (s)')
+    ax.set_ylabel('rate (Hz)')
+    f.savefig(tmp_path / 'panel.svg')
+    fig = Figure('single')
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')  # fonts in range
+        p = fig.add_panel(tmp_path / 'panel.svg')
+    assert (p.width, p.height) == (pytest.approx(2.8), pytest.approx(2.5))
+    assert 3 * p.width <= fig.width  # three fit a single column
