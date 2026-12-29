@@ -16,6 +16,12 @@ Nature values (Nature's figure guide, research-figure-guide.nature.com):
     - panel labels: lowercase, bold (a, b, c); 8 pt is the usual size (the
       guide gives none)
 
+Science values (Science's instructions for preparing manuscripts):
+    - widths: 5.7 cm (1 column), 12.1 cm (2 columns), 18.4 cm (3 columns)
+    - lettering about 7 pt, not smaller than 5 pt
+    - not given by the instructions (Science's usual practice): Arial /
+      Helvetica, bold uppercase panel labels (A, B, C), 8 pt
+
 To add another journal, add an entry to STYLES with the same keys.
 """
 
@@ -48,14 +54,29 @@ STYLES = {
         panel_size=(2.9, 2.5),
         max_height=17.,
     ),
+    'science': dict(
+        # 1, 2 and 3 columns: Figure('single' | 'double' | 'triple')
+        widths={'single': 5.7, 'double': 12.1, 'triple': 18.4},
+        font_family='Arial, Helvetica, Liberation Sans, sans-serif',
+        font_size=7.,
+        min_font_size=5.,
+        max_font_size=8.,
+        label_size=8.,
+        label_weight='bold',
+        label_case='upper',
+        # two fit 1 column, four 2 columns (three would be too small in 5.7 cm)
+        panel_size=(2.8, 2.5),
+        max_height=None,
+    ),
 }
 
 # accepted spellings of the column widths
 WIDTH_ALIASES = {
     'single': 'single', '1': 'single', 'one': 'single', '1-column': 'single',
     '1.5': '1.5', 'one-and-a-half': '1.5', '1.5-column': '1.5',
-    'double': 'double', '2': 'double', 'two': 'double', 'full': 'double',
-    '2-column': 'double',
+    'double': 'double', '2': 'double', 'two': 'double', '2-column': 'double',
+    'triple': 'triple', '3': 'triple', 'three': 'triple', '3-column': 'triple',
+    'full': 'full',  # the widest width of the style
 }
 
 

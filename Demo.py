@@ -209,6 +209,37 @@ for i in range(3):
 fig
 
 # %% [markdown]
+# ## Science style
+#
+# Science has 1, 2 and 3 column widths: `'single'` (5.7 cm), `'double'`
+# (12.1 cm), `'triple'` (18.4 cm); `'full'` is the widest in any style. Two
+# default panels (2.8 x 2.5 cm) fit one column. Bold uppercase labels.
+
+# %%
+# ---- panel script, Science style -------------------------------------------
+import matplotlib.pyplot as plt
+from figures import mpl
+
+mpl.set_style('science')
+
+fig, ax = plt.subplots()  # 2.8 x 2.5 cm
+ax.bar(['ctrl', 'drug'], [3.2, 5.1], yerr=[.4, .6], color=['grey', 'k'])
+ax.set_ylabel('rate (Hz)')
+fig.savefig(folder / 'panel-science.svg')
+
+# %%
+# ---- main script, Science style --------------------------------------------
+from figures import Figure
+
+fig = Figure('single', style='science')  # 5.7 cm wide (1 column)
+x = 0
+for i in range(2):
+    p = fig.add_panel(folder / 'panel-science.svg', x=x, y=.3, label=True,
+                      label_offset=(0, -.3))  # A, B
+    x = p.x + p.width
+fig
+
+# %% [markdown]
 # ## Saving
 #
 # `.svg` always; `.pdf` and `.png` need `cairosvg` (`pip install cairosvg`).

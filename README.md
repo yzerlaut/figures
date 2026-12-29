@@ -3,27 +3,33 @@
 Common lab repository for building multipanel figures with scripts, following
 journal guidelines. Everything is in centimeters.
 
-Two journal styles: Cell Press (`'cell'`, the default) and Nature (`'nature'`).
+Three journal styles: Cell Press (`'cell'`, the default), Nature (`'nature'`)
+and Science (`'science'`).
 
-| | Cell Press (`'cell'`) | Nature (`'nature'`) |
-|---|---|---|
-| widths: single, 1.5, double | 8.5, 11.4, 17.4 cm | 8.9, 12 (12–13.6), 18.3 cm |
-| max height | – | 17 cm |
-| font | Arial | Arial |
-| text | 6–8 pt (default 7) | 5–7 pt (default 7) |
-| panel labels | bold uppercase (A, B), 8 pt | bold lowercase (a, b), 8 pt |
-| default panel (matplotlib) | 2.8 × 2.5 cm | 2.9 × 2.5 cm |
+| | Cell Press (`'cell'`) | Nature (`'nature'`) | Science (`'science'`) |
+|---|---|---|---|
+| widths | single 8.5, 1.5 11.4, double 17.4 cm | single 8.9, 1.5 12 (12–13.6), double 18.3 cm | single 5.7, double 12.1, triple 18.4 cm |
+| max height | – | 17 cm | – |
+| font | Arial | Arial | Arial |
+| text | 6–8 pt (default 7) | 5–7 pt (default 7) | 5–8 pt (default 7) |
+| panel labels | bold uppercase (A, B), 8 pt | bold lowercase (a, b), 8 pt | bold uppercase (A, B), 8 pt |
+| default panel (matplotlib) | 2.8 × 2.5 cm (3 per column) | 2.9 × 2.5 cm (3 per column) | 2.8 × 2.5 cm (2 per column) |
 
-Font fallbacks: Helvetica, Liberation Sans. Cell Press values come from
-summaries of its figure guidelines; Nature values from
-[Nature's figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications),
-except the 8 pt label size (usual, not given by the guide). Check the current
-guidelines before submission. Styles for other journals can be added in
-[figures/styles.py](figures/styles.py).
+`Figure('full')` is the widest width of the style. Font fallbacks: Helvetica,
+Liberation Sans.
+
+Sources: Cell Press values come from summaries of its figure guidelines; Nature
+values from [Nature's figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications),
+except the 8 pt label size (usual, not given by the guide); Science widths and
+text size (about 7 pt, at least 5 pt) from
+[Science's instructions](https://www.science.org/content/page/instructions-preparing-initial-manuscript),
+font and labels from Science's usual practice (not given by the instructions).
+Check the current guidelines before submission. Styles for other journals can
+be added in [figures/styles.py](figures/styles.py).
 
 Use the same style for the panels and the figure:
-`mpl.set_style('nature')` in the panel scripts, `Figure(..., style='nature')`
-in the main script.
+e.g. `mpl.set_style('nature')` in the panel scripts and
+`Figure(..., style='nature')` in the main script.
 
 ## Install
 

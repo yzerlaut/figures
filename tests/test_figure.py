@@ -224,3 +224,22 @@ def test_named_label_sizes_and_errors():
         fig.add_label(size='large')  # 9 pt
     with pytest.raises(ValueError):
         fig.add_text('t', 0, 0, size='huge')
+
+
+@pytest.mark.parametrize('width, cm', [('single', 5.7), ('1', 5.7),
+                                       ('double', 12.1), ('triple', 18.4),
+                                       ('3', 18.4), ('full', 18.4)])
+def test_science_widths(width, cm):
+    assert Figure(width, style='science').width == cm
+
+
+def test_science_has_no_1_5_column_and_labels():
+    with pytest.raises(ValueError, match='triple'):
+        Figure('1.5', style='science')
+    fig = Figure('single', height=3, style='science')
+    assert fig.add_label('a').text == 'A'
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        fig.add_text('5 pt is fine', 0, 2, size=5)
+    assert 2 * mpl.rc_params('science')['figure.figsize'][0] * 2.54 \
+        <= fig.width

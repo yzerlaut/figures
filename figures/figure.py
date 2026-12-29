@@ -157,14 +157,16 @@ class Figure:
 
     Parameters
     ----------
-    width : 'single', '1.5', 'double' or float
-        Column width of the journal style ('single', '1.5' or 'double';
-        also '1', '2', 'full'), or any width in cm.
+    width : str or float
+        Column width of the journal style: 'single', '1.5', 'double' (Cell,
+        Nature), 'single', 'double', 'triple' (Science: 1, 2, 3 columns);
+        also '1', '2', '3'; 'full': the widest. Or any width in cm.
     height : float or None
         Height in cm. None: fit the content when saving.
     style : str or dict
-        Journal style preset: 'cell' (default) or 'nature', or a dict (see
-        figures.styles.STYLES). Use the same style in `mpl.set_style`.
+        Journal style preset: 'cell' (default), 'nature' or 'science', or a
+        dict (see figures.styles.STYLES). Use the same style in
+        `mpl.set_style`.
 
     Example
     -------
@@ -187,10 +189,13 @@ class Figure:
     def _resolve_width(self, width):
         widths = self.style['widths']
         if isinstance(width, str):
-            key = WIDTH_ALIASES.get(width.lower())
-            if key is None:
-                raise ValueError(f"unknown width '{width}': use one of "
-                                 f"{list(widths)} or a width in cm")
+            key = WIDTH_ALIASES.get(width.lower(), width.lower())
+            if key == 'full':
+                return max(widths.values())
+            if key not in widths:
+                raise ValueError(f"unknown width '{width}' for this style: "
+                                 f"use one of {list(widths) + ['full']} or a "
+                                 f"width in cm")
             return widths[key]
         width = float(width)
         if width > max(widths.values()):
