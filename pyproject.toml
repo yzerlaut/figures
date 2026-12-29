@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "figures"
+version = "0.1.0"
+description = "Multipanel figures for journal submission, built from scripts"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+matplotlib = ["matplotlib"]
+export = ["cairosvg"]  # save as .pdf / .png
+
+[tool.setuptools]
+packages = ["figures"]
