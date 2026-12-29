@@ -58,7 +58,7 @@ from figures import mpl
 
 mpl.set_style()
 
-fig, ax = plt.subplots(figsize=mpl.figsize(2.1, 2.2))
+fig, ax = plt.subplots(figsize=mpl.figsize(2.1, 2.3))
 ax.bar(['ctrl', 'drug'], [3.2, 5.1], yerr=[.4, .6], color=['grey', 'k'])
 ax.set_ylabel('rate (Hz)')
 fig.savefig(folder / 'panel-b.svg')
@@ -70,9 +70,9 @@ from figures import mpl
 
 mpl.set_style()
 
-fig, ax = plt.subplots(figsize=mpl.figsize(2.1, 2.2))
+fig, ax = plt.subplots()
 ax.bar(['ctrl', 'drug'], [.31, .58], color=['grey', 'k'])
-ax.set_ylabel('fraction responsive')
+ax.set_ylabel('frac. responsive')
 fig.savefig(folder / 'panel-c.svg')
 
 # %%
@@ -110,7 +110,7 @@ x, y = 0, .3  # leave .3 cm above the panels for the labels
 for name in ['panel-a.svg', 'panel-b.svg', 'panel-c.svg']:
     p = fig.add_panel(folder / name, x=x, y=y, label=True,
                       label_offset=(0, -.3))
-    x = p.x + p.width
+    x = p.x + p.width + .3
 
 d = fig.add_panel(folder / 'panel-d.svg', x=0, y=p.y + p.height + .3,
                   label=True, label_offset=(0, -.3))
@@ -130,6 +130,10 @@ fig  # displays inline (on a white page; saved files are transparent)
 # `add_label` places a label anywhere (text=None: the next letter);
 # `add_text` takes several lines ('\n'), `ha`, `va`, `rotation`
 # (counterclockwise), `weight`, `fontstyle`, `color`, `size`.
+#
+# `size` (both functions): in pt, or relative to the style's size:
+# 'x-small' (-2 pt), 'small' (-1 pt), 'normal', 'large' (+1 pt),
+# 'x-large' (+2 pt).
 
 # %%
 fig = Figure('single', height=3.2)
@@ -139,7 +143,7 @@ fig.add_label(x=0, y=0)         # next letter: A
 fig.add_label('b', x=3.4, y=0)  # uppercased by the Cell style: B
 fig.add_text('rotated', x=.1, y=1.55, rotation=90, ha='center', va='top')
 fig.add_text('two lines\nof text', x=7.9, y=1.2, ha='center', va='top',
-             size=6)
+             size='small')  # sizes: pt, or 'x-small' ... 'x-large' (+-1 pt)
 fig
 
 # %% [markdown]
@@ -171,6 +175,37 @@ fig.add_panel(folder / 'panel-b.svg', x=0, y=.3, label=True,
               label_offset=(0, -.3))
 fig.add_panel(folder / 'panel-c.svg', x=3, y=.3, label=True,
               label_offset=(0, -.3))
+fig
+
+# %% [markdown]
+# ## Nature style
+#
+# Use the same style in the panel scripts and in the main script. Nature:
+# 8.9 / 12 / 18.3 cm widths, 5-7 pt text, bold lowercase labels (a, b),
+# height at most 17 cm, default panel 2.9 x 2.5 cm.
+
+# %%
+# ---- panel script, Nature style --------------------------------------------
+import matplotlib.pyplot as plt
+from figures import mpl
+
+mpl.set_style('nature')
+
+fig, ax = plt.subplots()  # 2.9 x 2.5 cm
+ax.bar(['ctrl', 'drug'], [3.2, 5.1], yerr=[.4, .6], color=['grey', 'k'])
+ax.set_ylabel('rate (Hz)')
+fig.savefig(folder / 'panel-nature.svg')
+
+# %%
+# ---- main script, Nature style ---------------------------------------------
+from figures import Figure
+
+fig = Figure('single', style='nature')  # 8.9 cm wide
+x = 0
+for i in range(3):
+    p = fig.add_panel(folder / 'panel-nature.svg', x=x, y=.3, label=True,
+                      label_offset=(0, -.3))  # a, b, c
+    x = p.x + p.width
 fig
 
 # %% [markdown]

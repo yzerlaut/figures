@@ -168,3 +168,59 @@ def test_default_panel_size_from_style(tmp_path):
         p = fig.add_panel(tmp_path / 'panel.svg')
     assert (p.width, p.height) == (pytest.approx(2.8), pytest.approx(2.5))
     assert 3 * p.width <= fig.width  # three fit a single column
+
+
+@pytest.mark.parametrize('width, cm', [('single', 8.9), ('1.5', 12.),
+                                       ('double', 18.3)])
+def test_nature_widths(width, cm):
+    assert Figure(width, style='nature').width == cm
+
+
+def test_nature_labels_and_text_sizes():
+    fig = Figure('single', height=5, style='nature')
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')  # 8 pt labels are fine in Nature
+        fig.add_panel(simple_svg(), label=True)
+        fig.add_label('B', x=4, y=0)
+        fig.add_text('5 pt is fine', 0, 4, size=5)
+    texts = parse(fig).findall(f'{SVG}text')
+    assert [t.text for t in texts[:2]] == ['a', 'b']
+    assert texts[0].get('font-size') == '8'
+    with pytest.warns(UserWarning, match='outside'):
+        fig.add_text('8 pt text is too large', 0, 4.5, size=8)
+
+
+def test_max_height():
+    with pytest.warns(UserWarning, match='maximum height'):
+        Figure('single', height=18, style='nature').to_svg()
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        Figure('single', height=18).to_svg()  # no limit set for Cell
+
+
+def test_mpl_nature_style():
+    rc = mpl.rc_params('nature')
+    assert rc['font.size'] == 7 and rc['xtick.labelsize'] == 7
+    assert rc['legend.fontsize'] == 6
+    assert rc['figure.figsize'] == pytest.approx(mpl.figsize(2.9, 2.5))
+    assert 3 * 2.9 <= Figure('single', style='nature').width
+
+
+@pytest.mark.parametrize('name, pt', [('x-small', 5), ('small', 6),
+                                      ('normal', 7), ('large', 8),
+                                      ('x-large', 9)])
+def test_named_text_sizes(name, pt):
+    fig = Figure('single', height=2)
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')  # 5 and 9 pt are out of range
+        t = fig.add_text('t', 1, 1, size=name)
+    assert t.get('font-size') == f'{pt:g}'
+
+
+def test_named_label_sizes_and_errors():
+    fig = Figure('single', height=2)
+    assert fig.add_label(size='small').get('font-size') == '7'
+    with pytest.warns(UserWarning, match='outside'):
+        fig.add_label(size='large')  # 9 pt
+    with pytest.raises(ValueError):
+        fig.add_text('t', 0, 0, size='huge')

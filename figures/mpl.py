@@ -34,7 +34,7 @@ def rc_params(style='cell'):
         'axes.labelsize': size,
         'xtick.labelsize': size,
         'ytick.labelsize': size,
-        'legend.fontsize': s['min_font_size'],
+        'legend.fontsize': max(s['min_font_size'], size - 1),
         'axes.linewidth': .5,
         'axes.spines.top': False,    # frame: left and bottom axes only
         'axes.spines.right': False,

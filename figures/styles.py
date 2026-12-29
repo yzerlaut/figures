@@ -9,6 +9,13 @@ guidelines; check the current guidelines before submission):
     - font: Arial (Helvetica accepted), text 6-8 pt
     - panel labels: uppercase, bold (A, B, C), upper-left corner of the panel
 
+Nature values (Nature's figure guide, research-figure-guide.nature.com):
+    - widths: 8.9 cm (single column), 12-13.6 cm (1.5 column, 12 cm used
+      here), 18.3 cm (double column); height at most 17 cm
+    - font: Arial or Helvetica, text 5-7 pt
+    - panel labels: lowercase, bold (a, b, c); 8 pt is the usual size (the
+      guide gives none)
+
 To add another journal, add an entry to STYLES with the same keys.
 """
 
@@ -27,6 +34,19 @@ STYLES = {
         # default matplotlib panel size (cm): three fit a single column,
         # e.g. one trace plot and two bar plots
         panel_size=(2.8, 2.5),
+        max_height=None,      # cm; a taller figure raises a warning
+    ),
+    'nature': dict(
+        widths={'single': 8.9, '1.5': 12., 'double': 18.3},
+        font_family='Arial, Helvetica, Liberation Sans, sans-serif',
+        font_size=7.,
+        min_font_size=5.,
+        max_font_size=7.,
+        label_size=8.,
+        label_weight='bold',
+        label_case='lower',
+        panel_size=(2.9, 2.5),
+        max_height=17.,
     ),
 }
 

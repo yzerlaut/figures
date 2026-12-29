@@ -3,17 +3,27 @@
 Common lab repository for building multipanel figures with scripts, following
 journal guidelines. Everything is in centimeters.
 
-The default style follows Cell Press:
+Two journal styles: Cell Press (`'cell'`, the default) and Nature (`'nature'`).
 
-| | |
-|---|---|
-| widths | 8.5 cm (single), 11.4 cm (1.5 column), 17.4 cm (full width) |
-| font | Arial (fallbacks: Helvetica, Liberation Sans), text 6–8 pt (default 7 pt) |
-| panel labels | bold, uppercase (A, B, C), 8 pt, upper-left corner |
+| | Cell Press (`'cell'`) | Nature (`'nature'`) |
+|---|---|---|
+| widths: single, 1.5, double | 8.5, 11.4, 17.4 cm | 8.9, 12 (12–13.6), 18.3 cm |
+| max height | – | 17 cm |
+| font | Arial | Arial |
+| text | 6–8 pt (default 7) | 5–7 pt (default 7) |
+| panel labels | bold uppercase (A, B), 8 pt | bold lowercase (a, b), 8 pt |
+| default panel (matplotlib) | 2.8 × 2.5 cm | 2.9 × 2.5 cm |
 
-These values come from summaries of the Cell Press figure guidelines: check the
-current guidelines before submission. Styles for other journals can be added in
+Font fallbacks: Helvetica, Liberation Sans. Cell Press values come from
+summaries of its figure guidelines; Nature values from
+[Nature's figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications),
+except the 8 pt label size (usual, not given by the guide). Check the current
+guidelines before submission. Styles for other journals can be added in
 [figures/styles.py](figures/styles.py).
+
+Use the same style for the panels and the figure:
+`mpl.set_style('nature')` in the panel scripts, `Figure(..., style='nature')`
+in the main script.
 
 ## Install
 
@@ -151,6 +161,9 @@ fig.save('figure-1.svg')  # or .pdf / .png with cairosvg
   `add_panel`) gives the next letter.
 - `add_text(text, x, y, size, weight, fontstyle, color, ha, va, rotation)`:
   any annotation; `'\n'` for several lines, rotation counterclockwise.
+- `size`, in `add_text` and `add_label`: in pt, or relative to the style's
+  size: `'x-small'` (-2 pt), `'small'` (-1), `'normal'`, `'large'` (+1),
+  `'x-large'` (+2).
 - Font sizes outside the style's range raise a warning, for annotations and
   for the text inside panels (when it is kept as text: `svg.fonttype='none'`,
   set by `mpl.set_style()`).

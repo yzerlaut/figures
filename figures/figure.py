@@ -45,6 +45,10 @@ _FONT_SIZE = re.compile(
 # Arial metrics, as fractions of the font size, to place text vertically
 _CAP_HEIGHT, _DESCENT, _LINE_SPACING = .716, .212, 1.2
 
+# named font sizes: steps of 1 pt around the style's size
+SIZE_STEPS = {'x-small': -2, 'small': -1, 'normal': 0, 'large': 1,
+              'x-large': 2}
+
 Panel = namedtuple('Panel', ['x', 'y', 'width', 'height'])
 Panel.__doc__ = "Position and size (cm) of a panel placed in a Figure."
 
@@ -159,7 +163,8 @@ class Figure:
     height : float or None
         Height in cm. None: fit the content when saving.
     style : str or dict
-        Journal style preset (see figures.styles.STYLES). Default: 'cell'.
+        Journal style preset: 'cell' (default) or 'nature', or a dict (see
+        figures.styles.STYLES). Use the same style in `mpl.set_style`.
 
     Example
     -------
@@ -266,7 +271,7 @@ class Figure:
     # ------------------------------------------------------------------
     def add_text(self, text, x, y, size=None, weight='normal',
                  fontstyle='normal', color='black', ha='left', va='baseline',
-                 rotation=0., family=None):
+                 rotation=0., family=None, _check=True):
         """
         Add text at (x, y) in cm.
 
@@ -274,9 +279,11 @@ class Figure:
         ----------
         text : str
             Text; '\\n' starts a new line.
-        size : float
-            Font size in pt (default: the style's text size). A size outside
-            the style's range raises a warning.
+        size : float or str
+            Font size in pt, or relative to the style's text size: 'x-small'
+            (-2 pt), 'small' (-1 pt), 'normal', 'large' (+1 pt), 'x-large'
+            (+2 pt). Default: the style's text size. A size outside the
+            style's range raises a warning.
         weight : 'normal' or 'bold'
         fontstyle : 'normal' or 'italic'
         color : SVG or matplotlib color ('tab:red', 'k'...)
@@ -288,8 +295,9 @@ class Figure:
         rotation : float
             Angle in degrees, counterclockwise (as in matplotlib), around (x, y).
         """
-        size = self.style['font_size'] if size is None else size
-        self._check_font_size(size, text)
+        size = self._font_size(size, self.style['font_size'])
+        if _check:
+            self._check_font_size(size, text)
         anchors = {'left': 'start', 'center': 'middle', 'right': 'end'}
         if ha not in anchors:
             raise ValueError("ha must be 'left', 'center' or 'right'")
@@ -336,7 +344,9 @@ class Figure:
         Add a panel label, its top-left corner at (x, y) in cm.
 
         text=None gives the next letter (A, B, C...). Size, weight and case
-        follow the style (Cell: 8 pt, bold, uppercase).
+        follow the style (Cell: 8 pt, bold, uppercase). size: in pt, or
+        relative to the style's label size ('x-small', 'small', 'normal',
+        'large', 'x-large': -2 to +2 pt). Other arguments: as add_text.
         """
         if text is None:
             text = string.ascii_uppercase[self._next_label % 26]
@@ -349,11 +359,28 @@ class Figure:
             text = text.lower()
         kwargs.setdefault('weight', self.style['label_weight'])
         kwargs.setdefault('va', 'top')
-        size = self.style['label_size'] if size is None else size
-        return self.add_text(text, x, y, size=size, **kwargs)
+        size = self._font_size(size, self.style['label_size'])
+        # labels may be larger than the text (Nature: 8 pt labels, 7 pt text)
+        self._check_font_size(size, text, high=max(
+            self.style['max_font_size'], self.style['label_size']))
+        return self.add_text(text, x, y, size=size, _check=False, **kwargs)
 
-    def _check_font_size(self, size, text):
-        low, high = self.style['min_font_size'], self.style['max_font_size']
+    @staticmethod
+    def _font_size(size, base):
+        """Font size in pt from a size in pt, a name or None (base)."""
+        if size is None:
+            return base
+        if isinstance(size, str):
+            try:
+                return base + SIZE_STEPS[size]
+            except KeyError:
+                raise ValueError(f"unknown size '{size}': use a size in pt "
+                                 f"or one of {list(SIZE_STEPS)}") from None
+        return float(size)
+
+    def _check_font_size(self, size, text, high=None):
+        low = self.style['min_font_size']
+        high = self.style['max_font_size'] if high is None else high
         if not low <= size <= high:
             warnings.warn(f"'{text}': font size {size:g} pt is outside the "
                           f"{low:g}-{high:g} pt range of the style")
@@ -368,6 +395,10 @@ class Figure:
         """
         height = self.height if self.height is not None \
             else self._content_bottom
+        max_height = self.style.get('max_height')
+        if max_height is not None and height > max_height:
+            warnings.warn(f"height {height:g} cm is larger than the maximum "
+                          f"height of the style ({max_height:g} cm)")
         root = ET.Element(_tag('svg'), {
             'version': '1.1',
             'width': f'{self.width:g}cm', 'height': f'{height:g}cm',
